@@ -1,0 +1,20 @@
+# CI: runs the tests on every pull request (and every push to main).
+# If a test fails, the check turns red and the PR can't be merged
+# (once branch protection requires it).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4          # get the code
+      - uses: actions/setup-python@v5      # install Python
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -v                     # run the tests

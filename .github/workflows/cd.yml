@@ -1,0 +1,42 @@
+# CD: every push to main (that is, every merged PR) tests the code again,
+# then publishes the frontend to GitHub Pages. No test pass, no deploy.
+name: CD
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write      # allowed to publish to GitHub Pages
+  id-token: write   # short lived token instead of a stored password
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -v
+
+  deploy:
+    needs: test                    # only runs if the tests passed
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend           # the folder that becomes the website
+      - id: deployment
+        uses: actions/deploy-pages@v4
