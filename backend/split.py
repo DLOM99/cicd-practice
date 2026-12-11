@@ -13,5 +13,4 @@ def split_bill(total_cents, people):
     if total_cents < 0:
         raise ValueError("total can't be negative")
     base, leftover = divmod(total_cents, people)
-    # BUG on purpose: forgets the leftover cents
-    return [base for i in range(people)]
+    return [base + 1 if i < leftover else base for i in range(people)]
